@@ -1,0 +1,180 @@
+name: Daily Sync Upstream & Release
+
+on:
+  schedule:
+    # Run daily at 02:00 UTC (10:00 Beijing Time)
+    - cron: '0 2 * * *'
+  workflow_dispatch:
+    inputs:
+      force_release:
+        description: 'Force a new release even if upstream OmniDCC has no new commits'
+        type: boolean
+        default: false
+      bump:
+        description: 'Semver bump level for the new release'
+        type: choice
+        default: patch
+        options:
+          - patch
+          - minor
+
+concurrency:
+  group: sync-and-release
+  cancel-in-progress: false
+
+permissions:
+  contents: read
+
+jobs:
+  check-and-build:
+    runs-on: ubuntu-latest
+    outputs:
+      changed: ${{ steps.sync.outputs.changed }}
+      before_sha: ${{ steps.sync.outputs.before_sha }}
+      after_sha: ${{ steps.sync.outputs.after_sha }}
+      next_version: ${{ steps.version.outputs.next_version }}
+      tarball: ${{ steps.pack.outputs.tarball }}
+    steps:
+      - name: Checkout repository with submodules
+        uses: actions/checkout@v4
+        with:
+          submodules: recursive
+          fetch-depth: 0
+
+      - name: Check upstream OmniDCC for updates
+        id: sync
+        shell: bash
+        run: |
+          BEFORE_SHA=$(git -C upstream/omnidcc rev-parse HEAD)
+          git submodule update --remote --merge upstream/omnidcc
+          AFTER_SHA=$(git -C upstream/omnidcc rev-parse HEAD)
+
+          echo "before_sha=${BEFORE_SHA}" >> "$GITHUB_OUTPUT"
+          echo "after_sha=${AFTER_SHA}" >> "$GITHUB_OUTPUT"
+
+          if [ "$BEFORE_SHA" != "$AFTER_SHA" ] || [ "${{ inputs.force_release }}" = "true" ]; then
+            echo "changed=true" >> "$GITHUB_OUTPUT"
+            if [ "$BEFORE_SHA" != "$AFTER_SHA" ]; then
+              git -C upstream/omnidcc log --oneline "${BEFORE_SHA}..${AFTER_SHA}" > upstream-changes.txt || true
+            else
+              echo "Manual forced release (upstream at ${AFTER_SHA:0:7})." > upstream-changes.txt
+            fi
+          else
+            echo "changed=false" >> "$GITHUB_OUTPUT"
+            echo "Upstream OmniDCC is already up to date at ${AFTER_SHA:0:7}."
+          fi
+
+      - name: Setup Node.js
+        if: steps.sync.outputs.changed == 'true'
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+
+      - name: Sync LICENSE and bump version
+        id: version
+        if: steps.sync.outputs.changed == 'true'
+        shell: bash
+        run: |
+          cp upstream/omnidcc/LICENSE LICENSE
+          BUMP="${{ inputs.bump || 'patch' }}"
+          npm version "$BUMP" --no-git-tag-version
+          NEXT_VERSION=$(node -p "require('./package.json').version")
+          echo "next_version=${NEXT_VERSION}" >> "$GITHUB_OUTPUT"
+
+      - name: Install, build, typecheck, test, and pack
+        id: pack
+        if: steps.sync.outputs.changed == 'true'
+        shell: bash
+        run: |
+          npm ci
+          npm run build
+          npm run typecheck
+          npm test
+          TARBALL=$(npm pack --silent | tail -n 1)
+          echo "tarball=${TARBALL}" >> "$GITHUB_OUTPUT"
+
+      - name: Upload built release artifact
+        if: steps.sync.outputs.changed == 'true'
+        uses: actions/upload-artifact@v4
+        with:
+          name: dsh-omnidcc-release
+          path: |
+            ${{ steps.pack.outputs.tarball }}
+            upstream-changes.txt
+          retention-days: 1
+
+  publish-release:
+    needs: check-and-build
+    if: needs.check-and-build.outputs.changed == 'true'
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - name: Checkout repository with submodules
+        uses: actions/checkout@v4
+        with:
+          submodules: recursive
+          fetch-depth: 0
+
+      - name: Download built release artifact
+        uses: actions/download-artifact@v4
+        with:
+          name: dsh-omnidcc-release
+          path: .release-artifacts
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+
+      - name: Pin verified upstream commit, bump version, commit and tag
+        shell: bash
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+
+          git -C upstream/omnidcc fetch origin
+          git -C upstream/omnidcc checkout "${{ needs.check-and-build.outputs.after_sha }}"
+          cp upstream/omnidcc/LICENSE LICENSE
+
+          NEXT_VERSION="${{ needs.check-and-build.outputs.next_version }}"
+          npm version "$NEXT_VERSION" --no-git-tag-version
+
+          git add upstream/omnidcc LICENSE package.json package-lock.json
+          SHORT_SHA="${{ needs.check-and-build.outputs.after_sha }}"
+          SHORT_SHA="${SHORT_SHA:0:7}"
+          git commit -m "chore: sync upstream omnidcc (${SHORT_SHA}) & release v${NEXT_VERSION}"
+          git tag -a "v${NEXT_VERSION}" -m "Release v${NEXT_VERSION} (upstream OmniDCC ${SHORT_SHA})"
+          git push origin main --follow-tags
+
+      - name: Create GitHub Release
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        shell: bash
+        run: |
+          NEXT_VERSION="${{ needs.check-and-build.outputs.next_version }}"
+          TARBALL="${{ needs.check-and-build.outputs.tarball }}"
+          AFTER_SHA="${{ needs.check-and-build.outputs.after_sha }}"
+          SHORT_SHA="${AFTER_SHA:0:7}"
+
+          {
+            echo "## OmniDCC-DSH v${NEXT_VERSION}"
+            echo ""
+            echo "- Upstream [OmniDCC](https://github.com/Zylvia-lin/OmniDCC) commit: \`${SHORT_SHA}\`"
+            echo ""
+            echo "### Upstream Changes"
+            echo '```text'
+            cat .release-artifacts/upstream-changes.txt
+            echo '```'
+            echo ""
+            echo "### Install in DSH"
+            echo '```powershell'
+            echo "dsh plugin --profile desktop add https://github.com/Zylvia-lin/OmniDCC-DSH/releases/download/v${NEXT_VERSION}/${TARBALL}"
+            echo '```'
+          } > release-notes.md
+
+          gh release create "v${NEXT_VERSION}" \
+            ".release-artifacts/${TARBALL}" \
+            --title "v${NEXT_VERSION} (OmniDCC ${SHORT_SHA})" \
+            --notes-file release-notes.md
