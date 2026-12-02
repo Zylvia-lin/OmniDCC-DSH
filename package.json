@@ -1,0 +1,101 @@
+{
+  "name": "dsh-omnidcc",
+  "version": "0.1.0",
+  "description": "DeepSeek Harness plugin for OmniDCC — local MCP workbench and workflow skills for SideFX Houdini, Foundry Nuke, and Autodesk Maya.",
+  "icon": "assets/icon.png",
+  "keywords": [
+    "dsh",
+    "dsh-plugin",
+    "deepseek-harness",
+    "omnidcc",
+    "houdini",
+    "nuke",
+    "maya",
+    "mcp",
+    "vfx",
+    "dcc",
+    "cordis"
+  ],
+  "homepage": "https://github.com/Zylvia-lin/OmniDCC-DSH#readme",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/Zylvia-lin/OmniDCC-DSH.git"
+  },
+  "bugs": {
+    "url": "https://github.com/Zylvia-lin/OmniDCC-DSH/issues"
+  },
+  "type": "module",
+  "main": "lib/index.js",
+  "types": "lib/types/index.d.ts",
+  "exports": {
+    ".": {
+      "types": "./lib/types/index.d.ts",
+      "default": "./lib/index.js"
+    },
+    "./src/*": "./src/*",
+    "./cordis.patch.yml": "./cordis.patch.yml",
+    "./package.json": "./package.json",
+    "./locale/*.json": "./locale/*.json"
+  },
+  "files": [
+    "lib/index.js",
+    "lib/types/**/*.d.ts",
+    "locale/*.json",
+    "assets/icon.png",
+    "cordis.patch.yml",
+    "upstream/omnidcc/pyproject.toml",
+    "upstream/omnidcc/uv.lock",
+    "upstream/omnidcc/src",
+    "upstream/omnidcc/skills",
+    "upstream/omnidcc/integrations",
+    "upstream/omnidcc/scripts",
+    "upstream/omnidcc/LICENSE",
+    "upstream/omnidcc/THIRD_PARTY_NOTICES.md"
+  ],
+  "scripts": {
+    "bundle": "tsdown",
+    "types": "tsc -p tsconfig.types.json",
+    "build": "node scripts/prepare.mjs && npm run bundle && npm run types",
+    "typecheck": "tsc --noEmit && tsc -p tsconfig.test.json",
+    "test": "node --experimental-strip-types --test \"src/**/*.test.ts\"",
+    "sync:upstream": "node scripts/sync-upstream.mjs",
+    "prepack": "npm run build && npm run typecheck && npm test"
+  },
+  "license": "MIT",
+  "engines": {
+    "node": ">=22.12.0"
+  },
+  "dsh": {
+    "bundle": {
+      "patch": "./cordis.patch.yml"
+    },
+    "compatibility": {
+      "dshReleases": {
+        "0.2.2-alpha.2": "compatible",
+        "0.2.2-rc.1": "compatible",
+        "0.2.2-rc.5": "compatible"
+      }
+    }
+  },
+  "peerDependencies": {
+    "@deepseek-ai/cordis": "~4.1.0",
+    "@deepseek-ai/dsh-commands": "0.2.2-rc.5",
+    "@deepseek-ai/dsh-home-paths": "0.2.2-rc.5",
+    "@deepseek-ai/dsh-mcp-client": "0.2.2-rc.5",
+    "@deepseek-ai/dsh-skill": "0.2.2-rc.5",
+    "@deepseek-ai/dsh-skill-filesystem": "0.2.2-rc.5",
+    "@deepseek-ai/schemastery": "~3.19.0"
+  },
+  "devDependencies": {
+    "@deepseek-ai/cordis": "4.1.0",
+    "@deepseek-ai/dsh-commands": "0.2.2-rc.5",
+    "@deepseek-ai/dsh-home-paths": "0.2.2-rc.5",
+    "@deepseek-ai/dsh-mcp-client": "0.2.2-rc.5",
+    "@deepseek-ai/dsh-skill": "0.2.2-rc.5",
+    "@deepseek-ai/dsh-skill-filesystem": "0.2.2-rc.5",
+    "@deepseek-ai/schemastery": "3.19.0",
+    "@types/node": "^22.15.0",
+    "tsdown": "^0.12.0",
+    "typescript": "^5.8.0"
+  }
+}

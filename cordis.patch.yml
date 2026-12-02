@@ -1,0 +1,7 @@
+# DeepSeek Harness bundle patch for dsh-omnidcc.
+# Registers the dsh-omnidcc host plugin into the DSH Cordis tree.
+# Note: keep `id: dsh-omnidcc` without a trailing comment for DSH store precheck compatibility.
+
+- insert:
+    - id: dsh-omnidcc
+      name: 'dsh-omnidcc'

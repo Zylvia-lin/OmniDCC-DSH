@@ -1,0 +1,3 @@
+[submodule "upstream/omnidcc"]
+	path = upstream/omnidcc
+	url = https://github.com/Zylvia-lin/OmniDCC.git
