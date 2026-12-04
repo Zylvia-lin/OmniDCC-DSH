@@ -110,6 +110,7 @@ jobs:
     runs-on: ubuntu-latest
     permissions:
       contents: write
+      id-token: write
     steps:
       - name: Checkout repository with submodules
         uses: actions/checkout@v4
@@ -127,6 +128,7 @@ jobs:
         uses: actions/setup-node@v4
         with:
           node-version: 22
+          registry-url: 'https://registry.npmjs.org'
 
       - name: Pin verified upstream commit, bump version, commit and tag
         shell: bash
@@ -178,3 +180,12 @@ jobs:
             ".release-artifacts/${TARBALL}" \
             --title "v${NEXT_VERSION} (OmniDCC ${SHORT_SHA})" \
             --notes-file release-notes.md
+
+      - name: Publish package to npm
+        env:
+          NODE_AUTH_TOKEN: ${{ secrets.NPM_TOKEN }}
+        shell: bash
+        run: |
+          TARBALL="${{ needs.check-and-build.outputs.tarball }}"
+          npm publish ".release-artifacts/${TARBALL}" --provenance --access public
+
