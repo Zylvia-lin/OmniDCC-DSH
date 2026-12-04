@@ -1,15 +1,26 @@
----
-description: "DeepSeek Harness (DSH) plugin for OmniDCC — self-iterating local MCP workbench and workflow skills for Houdini, Nuke, and Maya."
-kind: "package-reference"
----
+<div align="center">
+  <img src="https://raw.githubusercontent.com/Zylvia-lin/OmniDCC/main/public-docs/assets/omnidcc-icon.png" alt="OmniDCC" width="120" height="120" />
+  <h1>OmniDCC (DSH Plugin)</h1>
+  <p><a href="README.md">简体中文</a> | <strong>English</strong></p>
+  <p>
+    Official <strong>DeepSeek Harness (DSH)</strong> plugin for <a href="https://github.com/Zylvia-lin/OmniDCC">OmniDCC</a> — a self-iterating local <strong>Model Context Protocol (MCP) server</strong> and AI production workbench for <strong>SideFX Houdini, Foundry Nuke, and Autodesk Maya</strong>. Connect DSH directly to your local DCC apps for VFX, compositing, lighting, and rendering—while continuously distilling reusable production rules and studio knowledge.
+  </p>
+  <p>
+    <a href="https://github.com/Zylvia-lin/OmniDCC/blob/main/pyproject.toml"><img src="https://img.shields.io/badge/Python-3.12%2B-blue" alt="Python 3.12+" /></a>
+    <a href="LICENSE"><img src="https://img.shields.io/badge/License-MIT-green.svg" alt="License: MIT" /></a>
+    <a href="https://github.com/Zylvia-lin/OmniDCC/stargazers"><img src="https://img.shields.io/github/stars/Zylvia-lin/OmniDCC?style=flat" alt="GitHub stars" /></a>
+  </p>
+  <p>
+    <a href="#key-features">Key Features</a> ·
+    <a href="#workflow">Workflow</a> ·
+    <a href="#quick-start">Quick Start</a> ·
+    <a href="#documentation">Documentation</a> ·
+    <a href="#contact">Contact</a>
+  </p>
+</div>
 
-# OmniDCC for DeepSeek Harness (`dsh-omnidcc`)
-
-[简体中文](README.md) | **English**
-
-The official **DeepSeek Harness (DSH) plugin** for [OmniDCC](https://github.com/Zylvia-lin/OmniDCC) — a local **Model Context Protocol (MCP) server** and AI production workbench for **SideFX Houdini, Foundry Nuke, and Autodesk Maya**. Connect DSH directly to your local DCC apps for VFX, compositing, lighting, and rendering, while continuously distilling reusable production rules and studio knowledge.
-
-> **Local Knowledge Base & Cold-Start Expectation**: All learned conventions, production recipes, and compiled module manuals live **strictly on your local machine** (`~/.dsh/omnidcc/data` by default, preserved across plugin upgrades). **OmniDCC does not ship with pre-populated knowledge data.** Out of the box, it behaves like a standard DCC MCP tool—it gets progressively better as you use it over time, provide feedback, and build up your own local knowledge base (periodically consolidated with Dream).
+> [!NOTE]
+> **Local Knowledge Base & Cold-Start Expectation**: All learned conventions, production recipes, and compiled module manuals live **strictly on your local machine** (`~/.dsh/omnidcc/data` by default, preserved across plugin upgrades). **OmniDCC itself does not ship with pre-populated knowledge data.** Out of the box, it behaves much like any standard DCC MCP tool—it gets progressively better only as you use it over time, provide feedback, and build up your own local knowledge base (periodically consolidated with Dream).
 
 ## Key Features
 
@@ -19,94 +30,67 @@ The official **DeepSeek Harness (DSH) plugin** for [OmniDCC](https://github.com/
 - **Gated Production Workflow**: Task gates lock the target scene path and session port, require reading studio rules and submitting a plan before scene modifications, and enforce structural + visual verification before sign-off.
 - **Persistent Production Knowledge**: Distills personal conventions, reusable look-dev/FX recipes, and troubleshooting lessons into lightweight memory and auto-compiled module manuals—without storing project files, textures, or screenshots.
 - **Optional FX Template Integration (FX only)**: Connects to [FX Template](https://github.com/Zylvia-lin/FX-Template) to search published Houdini FX scenes and HDA templates by keyword or tag directly in chat.
-- **Zero-Config DSH Integration**: Automatically mounts OmniDCC's MCP servers, registers all workflow skills, installs missing DCC bridges on startup, and provides `/omnidcc` status & `/omnidcc install-dcc` slash commands.
+
+## Workflow
+
+OmniDCC uses your **MCP host agent (DSH)** for planning and visual judgment, pairing **task gates, three DCC bridges, and a local knowledge base** into a closed loop: *Intent Triage → Gated Production & Visual Critique → Knowledge Feedback*.
+
+![OmniDCC End-to-End Workflow](https://raw.githubusercontent.com/Zylvia-lin/OmniDCC/main/public-docs/assets/agent-workflow-en.svg)
 
 ## Supported Software
 
-Primary installation targets **Windows + DeepSeek Harness (`0.2.2-rc.5`)**. Prerequisites: Node.js `>= 22.12.0`, Python `>= 3.12`, `uv` (or an existing OmniDCC `.venv`), and licensed copies of the target DCC applications:
+Primary installation targets **Windows + DeepSeek Harness (`0.2.2-rc.5`)**. Prerequisites: Node.js 22.12+, Python 3.12+, `uv`, and licensed copies of the target DCC applications:
 
 | Software / Entrypoint | Default Bridge Port | Notes |
 | --- | --- | --- |
 | Houdini / `omnidcc-houdini` | `18186` | Requires Houdini launched at least once (verified on 20.0.751 / 22.0.466) |
 | Nuke / `omnidcc-nuke` | `8187` | Requires Nuke 11.0+; auto-assigns ports across multiple windows |
-| Maya / `omnidcc-maya` | `18770..18789` | Optional (`enableMaya: true`); supports Arnold / Redshift and Python 2 / 3 |
+| Maya / `omnidcc-maya` | `18770..18789` | Optional (`enableMaya: true`); supports Arnold / Redshift and Python 2 / 3 — see [Maya Integration](https://github.com/Zylvia-lin/OmniDCC/blob/main/public-docs/en/maya.md) |
 
-## Installation
+## Quick Start
 
-### Option 1: Install from the DSH Plugins page (Recommended)
+### 1. Install in DSH
 
-1. Open DSH Desktop or Web.
-2. Go to the **Plugins** page (or **Settings → Plugins**).
-3. Click **Install / Add Plugin**, search for or enter `dsh-omnidcc`, and click **Install**.
+- **Option 1 (Plugins UI, recommended)**: Open DSH Desktop or Web → go to **Plugins** → click **Install / Add Plugin** → search for or enter `dsh-omnidcc` and click **Install**.
+- **Option 2 (DSH CLI)**:
+  ```powershell
+  # Install into DSH desktop profile
+  dsh plugin --profile desktop add dsh-omnidcc
 
-### Option 2: Install via DSH CLI
+  # Or install into DSH web profile
+  dsh plugin --profile web add dsh-omnidcc
+  ```
 
-```powershell
-# Install into DSH desktop profile
-dsh plugin --profile desktop add dsh-omnidcc
+### 2. Launch and start collaborating
 
-# Or install into DSH web profile
-dsh plugin --profile web add dsh-omnidcc
-```
-
-### Option 3: Install from source
-
-```powershell
-git clone --recurse-submodules https://github.com/Zylvia-lin/OmniDCC-DSH.git
-cd OmniDCC-DSH
-npm install
-npm run build
-
-# Install into DSH desktop or web profile (use your local repo path):
-dsh plugin --profile desktop add file:D:/MyScripts/OmniDCC-DSH
-# or for dsh web:
-dsh plugin --profile web add file:D:/MyScripts/OmniDCC-DSH
-```
-
-### Start Collaborating
-
-Restart DSH and your DCC apps after installation. Run `/omnidcc` in chat to verify active paths, runner mode, and mounted MCP servers, then prompt:
+Restart DSH and your DCC software, run `/omnidcc` in chat to verify connections, then prompt:
 
 > Use omnidcc. First check the Houdini and Nuke connections and read production rules and existing memory. Project: "DemoProject", shot: sh010.
 
-> **Tip**: If you previously added manual `mcp-fx-agent` / `mcp-fx-nuke` entries to `~/.dsh/cordis.patch.yml`, remove them to avoid duplicate MCP tool registrations.
+### Optional: Pair with FX Template (FX only)
+
+For VFX workflows that reuse existing FX scenes, HDAs, textures, and video previews, pair OmniDCC with [FX Template](https://github.com/Zylvia-lin/FX-Template). Once its local desktop app is running, you can search published FX templates by name or tag right inside your agent chat.
 
 ### Knowledge Consolidation (Dream)
 
-As knowledge accumulates, run the **Dream** consolidation workflow (`omnidcc_dream_memory`, `preview` then `apply`) to merge duplicates, resolve conflicts, and rebuild module manuals. **OmniDCC never runs Dream automatically in the background**—trigger it manually in chat (e.g., `"Run OmniDCC Dream consolidation"`).
+As knowledge accumulates, run the **Dream** consolidation workflow (`omnidcc_dream_memory`, `preview` then `apply`) to merge duplicates, resolve conflicts, and rebuild module manuals. **OmniDCC never runs Dream automatically in the background**—trigger it manually in chat (e.g., `"Run OmniDCC Dream consolidation"`) or configure a scheduled task in DSH or your OS.
 
-## Configuration
+## Documentation
 
-All fields are optional and configurable in DSH Plugin Settings or `cordis.patch.yml` under `id: dsh-omnidcc`:
-
-| Option | Type | Default | Description |
-| --- | --- | --- | --- |
-| `omnidccRoot` | `string` | bundled `upstream/omnidcc` | Point to a local OmniDCC git checkout if developing upstream directly. |
-| `dataRoot` | `string` | `~/.dsh/omnidcc/data` | Persistent `OMNIDCC_DATA_ROOT` (survives plugin upgrades). |
-| `pythonPath` | `string` | auto-detected | Explicit Python executable. Auto-order: `<omnidccRoot>/.venv` → `~/.dsh/omnidcc/.venv` → `uv run`. |
-| `uvCommand` | `string` | `"uv"` | `uv` executable used when no `.venv` exists. |
-| `enableHoudini` | `boolean` | `true` | Mount `omnidcc-houdini` MCP server. |
-| `enableNuke` | `boolean` | `true` | Mount `omnidcc-nuke` MCP server. |
-| `enableMaya` | `boolean` | `false` | Mount `omnidcc-maya` MCP server. |
-| `enableSkills` | `boolean` | `true` | Register OmniDCC workflow skills into DSH. |
-| `houdiniHost` | `string` | `"127.0.0.1"` | Houdini bridge host. |
-| `houdiniPort` | `number` | `18186` | Houdini bridge TCP port. |
-| `nukePort` | `number` | `8187` | Nuke bridge TCP port. |
-| `toolCallTimeoutMs` | `number` | `3600000` | Per-tool MCP call timeout (ms). |
-| `startupTimeoutMs` | `number` | `30000` | MCP startup & tool discovery timeout (ms). |
-| `failOnStartupError` | `boolean` | `false` | Fail plugin activation if an MCP server fails to start. |
-| `houdiniAutoLayout` | `boolean` | `false` | Sets `FXHOUDINIMCP_AUTO_LAYOUT`. |
-| `autoInstallDccBridges` | `boolean` | `true` | Automatically install missing Houdini/Nuke/Maya bridges on DSH startup. |
-
-## Documentation & Links
-
-- Upstream repository: [Zylvia-lin/OmniDCC](https://github.com/Zylvia-lin/OmniDCC)
-- DSH plugin repository: [Zylvia-lin/OmniDCC-DSH](https://github.com/Zylvia-lin/OmniDCC-DSH)
-- Upstream Documentation Index: [OmniDCC Docs](https://github.com/Zylvia-lin/OmniDCC/blob/main/public-docs/en/README.md)
+- [Documentation Index](https://github.com/Zylvia-lin/OmniDCC/blob/main/public-docs/en/README.md) ([中文文档索引](https://github.com/Zylvia-lin/OmniDCC/blob/main/public-docs/README.md))
+- [Usage Guide](https://github.com/Zylvia-lin/OmniDCC/blob/main/public-docs/en/usage-guide.md)
+- [Windows One-Click Installation](https://github.com/Zylvia-lin/OmniDCC/blob/main/public-docs/en/installation.md)
+- [Nuke Integration & Standalone Learning](https://github.com/Zylvia-lin/OmniDCC/blob/main/public-docs/en/nuke-integration.md)
+- [Maya Integration](https://github.com/Zylvia-lin/OmniDCC/blob/main/public-docs/en/maya.md)
+- [Render View Single-Frame Verification API](https://github.com/Zylvia-lin/OmniDCC/blob/main/public-docs/en/render-view-verification.md)
+- [Upstream Dependency Baselines](https://github.com/Zylvia-lin/OmniDCC/blob/main/public-docs/en/upstream-dependencies.md) · [Dependency License Inventory](https://github.com/Zylvia-lin/OmniDCC/blob/main/public-docs/en/license-inventory.md)
 
 ## License & Acknowledgments
 
-Released under the [MIT License](LICENSE). Upstream OmniDCC third-party notices are preserved in `upstream/omnidcc/THIRD_PARTY_NOTICES.md`.
+Original OmniDCC code is released under the [MIT License](LICENSE). Integrated or referenced third-party code retains its original copyrights, licenses, and notices—see [THIRD_PARTY_NOTICES.md](https://github.com/Zylvia-lin/OmniDCC/blob/main/THIRD_PARTY_NOTICES.md).
+
+Special thanks to these open-source projects:
+[fxhoudinimcp](https://github.com/healkeiser/fxhoudinimcp), [JTCHE/houdini-mcp](https://github.com/JTCHE/houdini-mcp), [kleer001/houdini-mcp](https://github.com/kleer001/houdini-mcp), [kleer001/nuke-mcp](https://github.com/kleer001/nuke-mcp), [AutoMaya](https://github.com/CallMeParams/automaya-mcp), [chadrik Maya MCP](https://github.com/chadrik/maya-mcp-server), and [MCP Python SDK](https://github.com/modelcontextprotocol/python-sdk).
 
 ## Contact
 
