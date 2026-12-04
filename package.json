@@ -1,6 +1,6 @@
 {
   "name": "dsh-omnidcc",
-  "version": "0.1.1",
+  "version": "0.1.2",
   "description": "DeepSeek Harness plugin for OmniDCC — local MCP workbench and workflow skills for SideFX Houdini, Foundry Nuke, and Autodesk Maya.",
   "icon": "assets/icon.png",
   "keywords": [
