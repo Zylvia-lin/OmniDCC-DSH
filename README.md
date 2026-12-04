@@ -1,55 +1,55 @@
 ---
-description: "DeepSeek Harness (DSH) plugin for OmniDCC — self-iterating local MCP workbench and workflow skills for Houdini, Nuke, and Maya."
+description: "面向 Houdini、Nuke 与 Maya 的自我迭代学习本地 MCP 制作助手（OmniDCC DSH 插件）。"
 kind: "package-reference"
 ---
 
 # OmniDCC for DeepSeek Harness (`dsh-omnidcc`)
 
-**English** | [简体中文](README.zh-CN.md)
+**简体中文** | [English](README.en.md)
 
-The official **DeepSeek Harness (DSH) plugin** for [OmniDCC](https://github.com/Zylvia-lin/OmniDCC) — a local **Model Context Protocol (MCP) server** and AI production workbench for **SideFX Houdini, Foundry Nuke, and Autodesk Maya**. Connect DSH directly to your local DCC apps for VFX, compositing, lighting, and rendering, while continuously distilling reusable production rules and studio knowledge.
+[OmniDCC](https://github.com/Zylvia-lin/OmniDCC) 的 **DeepSeek Harness (DSH) 官方插件** —— 面向 **Houdini、Nuke 与 Maya** 的本地 MCP 制作助手，让 DSH 直接操作本地 DCC 软件完成特效、合成、灯光与渲染工作，并在制作过程中持续沉淀可复用的规范与经验。
 
-> **Local Knowledge Base & Cold-Start Expectation**: All learned conventions, production recipes, and compiled module manuals live **strictly on your local machine** (`~/.dsh/omnidcc/data` by default, preserved across plugin upgrades). **OmniDCC does not ship with pre-populated knowledge data.** Out of the box, it behaves like a standard DCC MCP tool—it gets progressively better as you use it over time, provide feedback, and build up your own local knowledge base (periodically consolidated with Dream).
+> **关于本地知识库与使用预期**：OmniDCC 学习沉淀的所有个人规范、工艺经验与模块手册均**仅保存在用户本机**（默认位于 `~/.dsh/omnidcc/data`，插件升级不会丢失），**工具本身不内置、也不提供预置的知识数据**。初期使用时与常规 DCC MCP 工具无异；随着你在日常制作中持续使用、纠错反馈并积累（配合 Dream 定期整理），本地知识库会越来越贴合你的个人习惯与工作流，用得越久越好用。
 
-## Key Features
+## 核心特性
 
-- **Houdini FX (`omnidcc-houdini`)**: Powered by `fxhoudinimcp` for SOP/DOP/VEX node graph construction, parameter tuning, `$HIP` path & File Cache guardrails, and native single-frame Render View inspection.
-- **Nuke Compositing (`omnidcc-nuke`)**: Standalone MCP server with multi-window session discovery and switching, node graph & tree layout automation, multi-exposure Viewer capture, and cross-DCC upstream render issue reporting.
-- **Maya Lighting & Rendering (`omnidcc-maya`)**: Explicit session binding for Arnold and Redshift lights, HDRI setup, light linking, and single-frame rendering, compatible with both Python 2 and Python 3 bridges.
-- **Gated Production Workflow**: Task gates lock the target scene path and session port, require reading studio rules and submitting a plan before scene modifications, and enforce structural + visual verification before sign-off.
-- **Persistent Production Knowledge**: Distills personal conventions, reusable look-dev/FX recipes, and troubleshooting lessons into lightweight memory and auto-compiled module manuals—without storing project files, textures, or screenshots.
-- **Optional FX Template Integration (FX only)**: Connects to [FX Template](https://github.com/Zylvia-lin/FX-Template) to search published Houdini FX scenes and HDA templates by keyword or tag directly in chat.
-- **Zero-Config DSH Integration**: Automatically mounts OmniDCC's MCP servers, registers all workflow skills, installs missing DCC bridges on startup, and provides `/omnidcc` status & `/omnidcc install-dcc` slash commands.
+- **Houdini 制作（`omnidcc-houdini`）**：基于 `fxhoudinimcp` 提供节点构建、参数调整、`$HIP` 路径与 File Cache 规范校验，以及原生 Render View 单帧核验。
+- **Nuke 合成（`omnidcc-nuke`）**：独立 MCP 服务入口，支持多窗口会话发现与切换、节点与树状布局整理、Viewer 检查，以及跨软件渲染问题反馈。
+- **Maya 灯光与渲染（`omnidcc-maya`）**：支持显式会话选择，接入 Arnold / Redshift 灯光、HDRI、照明连接与单帧渲染，兼容 Python 2 / 3 桥接。
+- **受控制作流程**：通过任务门禁锁定目标工程与会话端口，要求先核对规范与方案再执行修改，并在交付前完成结构与画面核验。
+- **轻量经验沉淀**：将个人制作规范、常用工艺与排错经验沉淀为轻量知识，并自动整理为模块手册，便于跨项目复用。
+- **外部模板库联动（可选，仅特效制作）**：仅针对特效制作场景，支持直连 [FX Template](https://github.com/Zylvia-lin/FX-Template)，在对话中按关键词或标签检索现成特效工程与 HDA 模板。
+- **DSH 开箱即用**：自动挂载 Houdini / Nuke / Maya MCP 服务、自动注册全套工作流技能（Skills）、启动时自动补齐缺失的 DCC 桥接，并提供 `/omnidcc` 状态诊断与 `/omnidcc install-dcc` 命令。
 
-## Supported Software
+## 支持软件
 
-Primary installation targets **Windows + DeepSeek Harness (`0.2.2-rc.5`)**. Prerequisites: Node.js `>= 22.12.0`, Python `>= 3.12`, `uv` (or an existing OmniDCC `.venv`), and licensed copies of the target DCC applications:
+主要面向 **Windows + DeepSeek Harness（`0.2.2-rc.5`）**，需预先准备 Node.js `>= 22.12.0`、Python `>= 3.12`、`uv`（或已有的 OmniDCC `.venv`）以及对应 DCC 软件与许可证：
 
-| Software / Entrypoint | Default Bridge Port | Notes |
+| 软件 / 入口 | 默认桥接端口 | 说明 |
 | --- | --- | --- |
-| Houdini / `omnidcc-houdini` | `18186` | Requires Houdini launched at least once (verified on 20.0.751 / 22.0.466) |
-| Nuke / `omnidcc-nuke` | `8187` | Requires Nuke 11.0+; auto-assigns ports across multiple windows |
-| Maya / `omnidcc-maya` | `18770..18789` | Optional (`enableMaya: true`); supports Arnold / Redshift and Python 2 / 3 |
+| Houdini / `omnidcc-houdini` | `18186` | 需安装 Houdini 并至少启动一次（已验证 20.0.751 / 22.0.466） |
+| Nuke / `omnidcc-nuke` | `8187` | 需 Nuke 11.0+，多窗口自动分配端口 |
+| Maya / `omnidcc-maya` | `18770..18789` | 可选启用（`enableMaya: true`），支持 Arnold / Redshift 与 Python 2 / 3 |
 
-## Installation
+## 安装使用
 
-### Option 1: Install from the DSH Plugins page (Recommended)
+### 方式一：在 DSH 插件页点击安装（推荐）
 
-1. Open DSH Desktop or Web.
-2. Go to the **Plugins** page (or **Settings → Plugins**).
-3. Click **Install / Add Plugin**, search for or enter `dsh-omnidcc`, and click **Install**.
+1. 打开 DSH 桌面端或网页端。
+2. 进入 **插件（Plugins）** 页面（或 **设置 → 插件**）。
+3. 点击 **安装 / 添加插件**，搜索或输入 `dsh-omnidcc`，然后点击 **安装**。
 
-### Option 2: Install via DSH CLI
+### 方式二：通过 DSH CLI 安装
 
 ```powershell
-# Install into DSH desktop profile
+# 安装到 DSH 桌面端 profile
 dsh plugin --profile desktop add dsh-omnidcc
 
-# Or install into DSH web profile
+# 或安装到 DSH 网页端 profile
 dsh plugin --profile web add dsh-omnidcc
 ```
 
-### Option 3: Install from source
+### 方式三：从源码安装到 DSH
 
 ```powershell
 git clone --recurse-submodules https://github.com/Zylvia-lin/OmniDCC-DSH.git
@@ -57,60 +57,60 @@ cd OmniDCC-DSH
 npm install
 npm run build
 
-# Install into DSH desktop or web profile (use your local repo path):
+# 安装到 DSH 桌面端或网页端 profile（替换为你的本地仓库路径）：
 dsh plugin --profile desktop add file:D:/MyScripts/OmniDCC-DSH
-# or for dsh web:
+# 或 dsh web：
 dsh plugin --profile web add file:D:/MyScripts/OmniDCC-DSH
 ```
 
-### Start Collaborating
+### 启动并开始对话
 
-Restart DSH and your DCC apps after installation. Run `/omnidcc` in chat to verify active paths, runner mode, and mounted MCP servers, then prompt:
+安装完成后重启 DSH 与对应的 DCC 软件。在对话中输入 `/omnidcc` 即可查看当前生效的路径、Python 运行模式以及已挂载的 MCP 服务，随后即可开始协作：
 
-> Use omnidcc. First check the Houdini and Nuke connections and read production rules and existing memory. Project: "DemoProject", shot: sh010.
+> 使用 omnidcc。先检查 Houdini 和 Nuke 的连接，读取制作规范与已有经验。项目名为“测试项目”，镜头为 sh010。
 
-> **Tip**: If you previously added manual `mcp-fx-agent` / `mcp-fx-nuke` entries to `~/.dsh/cordis.patch.yml`, remove them to avoid duplicate MCP tool registrations.
+> **提示**：如果此前在 `~/.dsh/cordis.patch.yml` 手动配置过 `mcp-fx-agent` / `mcp-fx-nuke`，安装本插件后请移除旧的手动条目，避免工具重复注册。
 
-### Knowledge Consolidation (Dream)
+### 知识整理（Dream）
 
-As knowledge accumulates, run the **Dream** consolidation workflow (`omnidcc_dream_memory`, `preview` then `apply`) to merge duplicates, resolve conflicts, and rebuild module manuals. **OmniDCC never runs Dream automatically in the background**—trigger it manually in chat (e.g., `"Run OmniDCC Dream consolidation"`).
+经验积累一段时间后，可以通过 **Dream** 机制（`omnidcc_dream_memory`，先 `preview` 再 `apply`）合并重复条目、解决冲突并刷新模块手册。**OmniDCC 不会在后台自动执行 Dream**，需要你在需要时手动在对话中要求执行（例如：“执行一次 OmniDCC Dream 整理”）。
 
-## Configuration
+## 配置项说明
 
-All fields are optional and configurable in DSH Plugin Settings or `cordis.patch.yml` under `id: dsh-omnidcc`:
+所有配置项均有默认值，可在 DSH 插件设置页或 `cordis.patch.yml` 中按 `id: dsh-omnidcc` 覆盖：
 
-| Option | Type | Default | Description |
+| 配置项 | 类型 | 默认值 | 说明 |
 | --- | --- | --- | --- |
-| `omnidccRoot` | `string` | bundled `upstream/omnidcc` | Point to a local OmniDCC git checkout if developing upstream directly. |
-| `dataRoot` | `string` | `~/.dsh/omnidcc/data` | Persistent `OMNIDCC_DATA_ROOT` (survives plugin upgrades). |
-| `pythonPath` | `string` | auto-detected | Explicit Python executable. Auto-order: `<omnidccRoot>/.venv` → `~/.dsh/omnidcc/.venv` → `uv run`. |
-| `uvCommand` | `string` | `"uv"` | `uv` executable used when no `.venv` exists. |
-| `enableHoudini` | `boolean` | `true` | Mount `omnidcc-houdini` MCP server. |
-| `enableNuke` | `boolean` | `true` | Mount `omnidcc-nuke` MCP server. |
-| `enableMaya` | `boolean` | `false` | Mount `omnidcc-maya` MCP server. |
-| `enableSkills` | `boolean` | `true` | Register OmniDCC workflow skills into DSH. |
-| `houdiniHost` | `string` | `"127.0.0.1"` | Houdini bridge host. |
-| `houdiniPort` | `number` | `18186` | Houdini bridge TCP port. |
-| `nukePort` | `number` | `8187` | Nuke bridge TCP port. |
-| `toolCallTimeoutMs` | `number` | `3600000` | Per-tool MCP call timeout (ms). |
-| `startupTimeoutMs` | `number` | `30000` | MCP startup & tool discovery timeout (ms). |
-| `failOnStartupError` | `boolean` | `false` | Fail plugin activation if an MCP server fails to start. |
-| `houdiniAutoLayout` | `boolean` | `false` | Sets `FXHOUDINIMCP_AUTO_LAYOUT`. |
-| `autoInstallDccBridges` | `boolean` | `true` | Automatically install missing Houdini/Nuke/Maya bridges on DSH startup. |
+| `omnidccRoot` | `string` | 内置 `upstream/omnidcc` | 可选，指向你本机已有的 OmniDCC 仓库目录（便于联调上游）。 |
+| `dataRoot` | `string` | `~/.dsh/omnidcc/data` | 持久化 `OMNIDCC_DATA_ROOT`（插件升级时不会丢失本地知识库）。 |
+| `pythonPath` | `string` | 自动探测 | 显式指定 Python 路径；未指定时按 `<omnidccRoot>/.venv` → `~/.dsh/omnidcc/.venv` → `uv run` 顺序自动选择。 |
+| `uvCommand` | `string` | `"uv"` | 未找到现成 `.venv` 时回退使用的 `uv` 命令。 |
+| `enableHoudini` | `boolean` | `true` | 是否挂载 `omnidcc-houdini` MCP 服务。 |
+| `enableNuke` | `boolean` | `true` | 是否挂载 `omnidcc-nuke` MCP 服务。 |
+| `enableMaya` | `boolean` | `false` | 是否挂载 `omnidcc-maya` MCP 服务。 |
+| `enableSkills` | `boolean` | `true` | 是否将 OmniDCC 工作流技能注册到 DSH。 |
+| `houdiniHost` | `string` | `"127.0.0.1"` | Houdini 桥接监听地址。 |
+| `houdiniPort` | `number` | `18186` | Houdini 桥接端口。 |
+| `nukePort` | `number` | `8187` | Nuke 桥接端口。 |
+| `toolCallTimeoutMs` | `number` | `3600000` | 单次 MCP 工具调用超时（毫秒）。 |
+| `startupTimeoutMs` | `number` | `30000` | MCP 服务启动与工具发现超时（毫秒）。 |
+| `failOnStartupError` | `boolean` | `false` | 单个 MCP 启动失败时是否阻断插件激活。 |
+| `houdiniAutoLayout` | `boolean` | `false` | 对应 `FXHOUDINIMCP_AUTO_LAYOUT`。 |
+| `autoInstallDccBridges` | `boolean` | `true` | 启动时自动检测并安装缺失的 Houdini / Nuke / Maya 桥接插件。 |
 
-## Documentation & Links
+## 文档与链接
 
-- Upstream repository: [Zylvia-lin/OmniDCC](https://github.com/Zylvia-lin/OmniDCC)
-- DSH plugin repository: [Zylvia-lin/OmniDCC-DSH](https://github.com/Zylvia-lin/OmniDCC-DSH)
-- Upstream Documentation Index: [OmniDCC Docs](https://github.com/Zylvia-lin/OmniDCC/blob/main/public-docs/en/README.md)
+- 上游主仓库：[Zylvia-lin/OmniDCC](https://github.com/Zylvia-lin/OmniDCC)
+- DSH 插件仓库：[Zylvia-lin/OmniDCC-DSH](https://github.com/Zylvia-lin/OmniDCC-DSH)
+- 上游中文文档索引：[OmniDCC 文档](https://github.com/Zylvia-lin/OmniDCC/blob/main/public-docs/README.md)
 
-## License & Acknowledgments
+## 许可证与致谢
 
-Released under the [MIT License](LICENSE). Upstream OmniDCC third-party notices are preserved in `upstream/omnidcc/THIRD_PARTY_NOTICES.md`.
+采用 [MIT License](LICENSE)。上游第三方声明保留在 `upstream/omnidcc/THIRD_PARTY_NOTICES.md`。
 
-## Contact
+## 联系方式
 
-- Author: [Zylvia-lin](https://github.com/Zylvia-lin)
-- WeChat: `718422052`
-- Email: [mlinchun@icloud.com](mailto:mlinchun@icloud.com)
-- Issues & Feedback: [GitHub Issues](https://github.com/Zylvia-lin/OmniDCC-DSH/issues)
+- 作者：[Zylvia-lin](https://github.com/Zylvia-lin)
+- 微信：`718422052`
+- 邮箱：[mlinchun@icloud.com](mailto:mlinchun@icloud.com)
+- 问题与建议：[GitHub Issues](https://github.com/Zylvia-lin/OmniDCC-DSH/issues)
