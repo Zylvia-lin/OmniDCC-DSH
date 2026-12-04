@@ -1,6 +1,6 @@
 {
   "meta": {
     "title": "OmniDCC",
-    "description": "Local MCP workbench and workflow skills for Houdini, Nuke, and Maya."
+    "description": "Self-iterating local MCP workbench and workflow skills plugin for Houdini, Nuke, and Maya."
   }
 }
