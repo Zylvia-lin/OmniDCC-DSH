@@ -32,6 +32,24 @@ git commit -m "chore: sync upstream omnidcc"
 - DeepSeek Harness (`0.2.2-rc.5`)
 - DCC-side bridges installed via `upstream/omnidcc/scripts/Install-OmniDCC.ps1` (for Houdini / Nuke / Maya)
 
+### Install into DSH from npm (Recommended)
+
+#### Option 1: Install from the DSH Plugins page (UI)
+
+1. Open DSH Desktop or Web.
+2. Go to the **Plugins** page (or **Settings → Plugins**).
+3. Click **Install / Add Plugin**, search for or enter `dsh-omnidcc`, and click **Install**.
+
+#### Option 2: Install via DSH CLI
+
+```powershell
+# Install into DSH desktop profile
+dsh plugin --profile desktop add dsh-omnidcc
+
+# Or install into DSH web profile
+dsh plugin --profile web add dsh-omnidcc
+```
+
 ### Install from source into DSH
 
 ```powershell
@@ -40,7 +58,7 @@ cd OmniDCC-DSH
 npm install
 npm run build
 
-# Install into DSH desktop or web profile (use your dsh CLI path):
+# Install into DSH desktop or web profile (use your local repo path):
 dsh plugin --profile desktop add file:D:/MyScripts/OmniDCC-DSH
 # or for dsh web:
 dsh plugin --profile web add file:D:/MyScripts/OmniDCC-DSH

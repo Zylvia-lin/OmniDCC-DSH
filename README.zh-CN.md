@@ -32,6 +32,24 @@ git commit -m "chore: sync upstream omnidcc"
 - DeepSeek Harness（当前兼容并验证于 `0.2.2-rc.5`）
 - DCC 侧桥接仍使用上游脚本安装：`upstream/omnidcc/scripts/Install-OmniDCC.ps1`
 
+### 通过 DSH 从 npm 安装（推荐）
+
+#### 方式一：在 DSH 插件页点击安装（图形界面）
+
+1. 打开 DSH 桌面端或网页端。
+2. 进入 **插件（Plugins）** 页面（或 **设置 → 插件**）。
+3. 点击 **安装 / 添加插件**，搜索或输入 `dsh-omnidcc`，然后点击 **安装**。
+
+#### 方式二：通过 DSH CLI 安装
+
+```powershell
+# 安装到 DSH 桌面端 profile
+dsh plugin --profile desktop add dsh-omnidcc
+
+# 或安装到 DSH 网页端 profile
+dsh plugin --profile web add dsh-omnidcc
+```
+
 ### 从源码安装到 DSH
 
 ```powershell
@@ -40,7 +58,7 @@ cd OmniDCC-DSH
 npm install
 npm run build
 
-# 安装到 DSH 桌面端或网页端 profile：
+# 安装到 DSH 桌面端或网页端 profile（替换为你的本地仓库路径）：
 dsh plugin --profile desktop add file:D:/MyScripts/OmniDCC-DSH
 # 或 dsh web：
 dsh plugin --profile web add file:D:/MyScripts/OmniDCC-DSH
