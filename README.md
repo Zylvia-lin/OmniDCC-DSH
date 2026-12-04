@@ -71,6 +71,7 @@ All fields are optional and configurable in your DSH `cordis.patch.yml` under `i
 | `startupTimeoutMs` | `number` | `30000` | MCP startup & tool discovery timeout (ms). |
 | `failOnStartupError` | `boolean` | `false` | Fail plugin activation if an MCP server fails to start. |
 | `houdiniAutoLayout` | `boolean` | `false` | Sets `FXHOUDINIMCP_AUTO_LAYOUT`. |
+| `autoInstallDccBridges` | `boolean` | `true` | Automatically install missing Houdini/Nuke/Maya bridges on DSH startup. |
 
 ## Source Map
 
@@ -80,8 +81,10 @@ All fields are optional and configurable in your DSH `cordis.patch.yml` under `i
 | `src/config.ts` | Schemastery configuration schema, defaults, and cross-field validation |
 | `src/paths.ts` | Path resolution (`omnidccRoot`, `dataRoot`, `skillsDir`) and Python/`uv` runner selection |
 | `src/servers.ts` | Pure builders for `omnidcc-houdini`, `omnidcc-nuke`, and `omnidcc-maya` stdio MCP configs |
-| `src/commands.ts` | `/omnidcc` diagnostic slash command registration |
+| `src/dcc-setup.ts` | Local DCC bridge status detection and installer execution |
+| `src/commands.ts` | `/omnidcc` status & `/omnidcc install-dcc` slash command registration |
 | `src/types.ts` | Readonly domain types shared across modules |
+| `scripts/install-dcc-bridges.py` | DSH-only Houdini/Nuke/Maya bridge installer reusing upstream OmniDCC helpers |
 | `scripts/sync-upstream.mjs` | One-command git submodule sync with `Zylvia-lin/OmniDCC` |
 | `scripts/prepare.mjs` | Pre-build submodule & icon validation and `lib/` cleanup |
 | `cordis.patch.yml` | DSH bundle patch registering `dsh-omnidcc` |

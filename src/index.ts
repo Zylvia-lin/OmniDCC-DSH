@@ -3,9 +3,9 @@
  *
  * Mounts OmniDCC's Houdini, Nuke, and Maya stdio MCP servers through
  * `@deepseek-ai/dsh-mcp-client`, exposes upstream workflow skills through
- * `@deepseek-ai/dsh-skill-filesystem`, and registers the `/omnidcc` status
- * command. Owns only DSH integration and lifecycle wiring; never duplicates
- * upstream OmniDCC Python logic.
+ * `@deepseek-ai/dsh-skill-filesystem`, auto-installs missing DCC bridges when
+ * enabled, and registers the `/omnidcc` status & setup command. Owns only DSH
+ * integration and lifecycle wiring; never duplicates upstream OmniDCC Python logic.
  *
  * @module dsh-omnidcc
  */
@@ -16,8 +16,10 @@ import * as mcpClient from '@deepseek-ai/dsh-mcp-client';
 import * as skillFilesystem from '@deepseek-ai/dsh-skill-filesystem';
 import { registerOmniDccCommand } from './commands.ts';
 import { assertValidOmniDccConfig, Config, type OmniDccConfig } from './config.ts';
+import { inspectDccBridgeStatus, installDccBridges } from './dcc-setup.ts';
 import { resolveOmniDccPaths, resolvePackageRoot, resolvePythonRunner } from './paths.ts';
 import { buildMcpServerSpecs } from './servers.ts';
+import type { PythonRunner, ResolvedOmniDccPaths } from './types.ts';
 
 /** Cordis plugin name. */
 export const name = 'dsh-omnidcc';
@@ -25,10 +27,53 @@ export const name = 'dsh-omnidcc';
 /** Required host services. */
 export const inject: string[] = ['tools', 'skills'];
 
+function hasMissingEnabledBridge(config: OmniDccConfig): boolean {
+  const status = inspectDccBridgeStatus();
+  return (
+    (config.enableHoudini && !status.houdini.installed) ||
+    (config.enableNuke && !status.nuke.installed) ||
+    (config.enableMaya && !status.maya.installed)
+  );
+}
+
+function scheduleAutoInstallDccBridges(
+  ctx: Context,
+  paths: ResolvedOmniDccPaths,
+  runner: PythonRunner,
+  config: OmniDccConfig,
+): void {
+  if (!config.autoInstallDccBridges || !hasMissingEnabledBridge(config)) {
+    return;
+  }
+
+  const controller = new AbortController();
+  ctx.effect(() => () => controller.abort(), 'dsh-omnidcc.auto-install-dcc');
+
+  const logger = ctx.logger(name);
+  // Intentional fire-and-forget startup task; cancelled via ctx.effect on plugin unload.
+  void installDccBridges(paths, runner, config, 'auto', controller.signal)
+    .then((result) => {
+      if (controller.signal.aborted) return;
+      const installed = result.results
+        .filter((item) => item.status === 'installed')
+        .map((item) => item.dcc);
+      if (installed.length > 0) {
+        logger.info('Auto-installed OmniDCC bridges: %s. Restart those DCC apps to load them.', installed.join(', '));
+      }
+      if (!result.ok) {
+        logger.warn('Auto-install OmniDCC bridges finished with warnings; run `/omnidcc install-dcc` for details.');
+      }
+    })
+    .catch((err: unknown) => {
+      if (!controller.signal.aborted) {
+        logger.warn('Auto-install OmniDCC bridges failed: %s', err instanceof Error ? err.message : String(err));
+      }
+    });
+}
+
 /**
- * Mount OmniDCC MCP servers, bundled workflow skills, and the `/omnidcc` command.
- * All child plugins and command registrations are automatically disposed by Cordis
- * when this plugin is unloaded or reloaded.
+ * Mount OmniDCC MCP servers, bundled workflow skills, optional DCC bridge auto-install,
+ * and the `/omnidcc` command. All child plugins and registrations are disposed by Cordis.
  * @param ctx - Cordis host context.
  * @param config - resolved plugin configuration from `Config` schema.
  */
@@ -61,11 +106,23 @@ export function apply(ctx: Context, config: OmniDccConfig): void {
     });
   }
 
+  scheduleAutoInstallDccBridges(ctx, paths, runner, config);
+
   ctx.inject(['commands'], (commandCtx) => {
-    registerOmniDccCommand(commandCtx, paths, runner, specs, mountSkills);
+    registerOmniDccCommand(commandCtx, paths, runner, config, specs, mountSkills);
   });
 }
 
 export { Config };
 export type { OmniDccConfig } from './config.ts';
-export type { DccServerKey, McpServerSpec, PythonRunner, ResolvedOmniDccPaths } from './types.ts';
+export type {
+  DccBridgeEntryStatus,
+  DccBridgeStatusReport,
+  DccInstallItemResult,
+  DccInstallResult,
+  DccInstallTarget,
+  DccServerKey,
+  McpServerSpec,
+  PythonRunner,
+  ResolvedOmniDccPaths,
+} from './types.ts';

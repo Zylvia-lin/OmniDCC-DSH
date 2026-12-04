@@ -71,6 +71,7 @@ dsh plugin --profile web add file:D:/MyScripts/OmniDCC-DSH
 | `startupTimeoutMs` | `number` | `30000` | MCP 服务启动与工具发现超时（毫秒）。 |
 | `failOnStartupError` | `boolean` | `false` | 单个 MCP 启动失败时是否阻断插件激活。 |
 | `houdiniAutoLayout` | `boolean` | `false` | 对应 `FXHOUDINIMCP_AUTO_LAYOUT`。 |
+| `autoInstallDccBridges` | `boolean` | `true` | 启动时自动检测并安装缺失的 Houdini / Nuke / Maya 桥接插件。 |
 
 ## 源码地图
 
@@ -80,8 +81,10 @@ dsh plugin --profile web add file:D:/MyScripts/OmniDCC-DSH
 | `src/config.ts` | Schemastery 配置 schema、默认值与跨字段端口冲突校验 |
 | `src/paths.ts` | 运行时路径解析（`omnidccRoot`、`dataRoot`、`skillsDir`）与 Python/`uv` 启动策略 |
 | `src/servers.ts` | `omnidcc-houdini`、`omnidcc-nuke`、`omnidcc-maya` MCP 配置构造器 |
-| `src/commands.ts` | `/omnidcc` 状态诊断斜杠命令注册 |
+| `src/dcc-setup.ts` | 本机 DCC 桥接状态检测与自动安装执行器 |
+| `src/commands.ts` | `/omnidcc` 状态诊断与 `/omnidcc install-dcc` 安装命令注册 |
 | `src/types.ts` | 本包只读类型唯一归属地 |
+| `scripts/install-dcc-bridges.py` | 复用上游 OmniDCC 逻辑的纯 DSH 侧 DCC 桥接安装脚本 |
 | `scripts/sync-upstream.mjs` | 一键同步 `Zylvia-lin/OmniDCC` 子模块脚本 |
 | `scripts/prepare.mjs` | 构建前子模块与图标体积检查、清理 `lib/` |
 | `cordis.patch.yml` | DSH bundle 挂载声明（`id: dsh-omnidcc`） |

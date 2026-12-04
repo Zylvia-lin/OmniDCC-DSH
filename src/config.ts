@@ -47,6 +47,8 @@ export interface OmniDccConfig {
   readonly failOnStartupError: boolean;
   /** Value for `FXHOUDINIMCP_AUTO_LAYOUT` (disabled by default to preserve artist layout). */
   readonly houdiniAutoLayout: boolean;
+  /** Automatically install missing DCC-side bridges for enabled DCCs on plugin startup. */
+  readonly autoInstallDccBridges: boolean;
 }
 
 /** Schemastery schema for `dsh-omnidcc` configuration. */
@@ -90,6 +92,10 @@ export const Config: z<Partial<OmniDccConfig>, OmniDccConfig> = z.object({
     .boolean()
     .default(false)
     .description('Enable FXHOUDINIMCP_AUTO_LAYOUT inside Houdini.'),
+  autoInstallDccBridges: z
+    .boolean()
+    .default(true)
+    .description('Automatically install missing Houdini/Nuke/Maya bridges on startup.'),
 });
 
 /**

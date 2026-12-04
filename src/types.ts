@@ -8,6 +8,40 @@ import type { Config as McpClientConfig } from '@deepseek-ai/dsh-mcp-client';
 /** Supported OmniDCC MCP bridge server keys. */
 export type DccServerKey = 'houdini' | 'nuke' | 'maya';
 
+/** Target selector accepted by `/omnidcc install-dcc`. */
+export type DccInstallTarget = 'auto' | 'all' | DccServerKey;
+
+/** Local installation status of one DCC-side bridge. */
+export interface DccBridgeEntryStatus {
+  readonly dcc: DccServerKey;
+  readonly installed: boolean;
+  readonly configPath?: string;
+}
+
+/** Aggregated local status for Houdini, Nuke, and Maya bridges. */
+export interface DccBridgeStatusReport {
+  readonly houdini: DccBridgeEntryStatus;
+  readonly nuke: DccBridgeEntryStatus;
+  readonly maya: DccBridgeEntryStatus;
+}
+
+/** Per-DCC outcome returned by `scripts/install-dcc-bridges.py`. */
+export interface DccInstallItemResult {
+  readonly dcc: DccServerKey;
+  readonly status: 'installed' | 'skipped' | 'error';
+  readonly path?: string;
+  readonly port?: number;
+  readonly reason?: string;
+  readonly error?: string;
+}
+
+/** Aggregate result returned by `installDccBridges`. */
+export interface DccInstallResult {
+  readonly ok: boolean;
+  readonly results: readonly DccInstallItemResult[];
+  readonly stderr?: string;
+}
+
 /** Resolved command strategy for launching OmniDCC Python MCP modules. */
 export interface PythonRunner {
   /** Whether OmniDCC runs directly via a Python binary or through `uv run`. */

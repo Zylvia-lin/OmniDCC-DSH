@@ -43,6 +43,7 @@
     "locale/*.json",
     "assets/icon.png",
     "cordis.patch.yml",
+    "scripts/install-dcc-bridges.py",
     "upstream/omnidcc/pyproject.toml",
     "upstream/omnidcc/uv.lock",
     "upstream/omnidcc/src",

@@ -11,9 +11,12 @@ describe('dsh-omnidcc plugin contract', () => {
     assert.equal(typeof plugin.Config, 'function');
   });
 
-  test('挂载与清理：按配置挂载 MCP 子插件、技能提供方与 /omnidcc 命令，卸载时释放命令', () => {
+  test('挂载与清理：按配置挂载 MCP 子插件、技能提供方与 /omnidcc 命令，卸载时释放命令', async () => {
     const mountedPlugins: Array<{ mod: unknown; config: unknown }> = [];
-    const registeredCommands: Array<{ name: string; handler: () => unknown }> = [];
+    const registeredCommands: Array<{
+      name: string;
+      handler: (invocation: { rawInput: string }) => Promise<unknown>;
+    }> = [];
     let disposedCount = 0;
 
     const fakeCtx = {
@@ -21,17 +24,22 @@ describe('dsh-omnidcc plugin contract', () => {
         mountedPlugins.push({ mod, config });
       },
       logger() {
-        return { warn() {} };
+        return { info() {}, warn() {} };
+      },
+      effect(fn: () => () => void) {
+        disposers.push(fn());
       },
       inject(_deps: string[], callback: (subCtx: unknown) => void) {
         callback({
           effect(fn: () => () => void) {
             const dispose = fn();
-            // Immediately verify disposer contract in test helper.
             disposers.push(dispose);
           },
           commands: {
-            register(def: { name: string; handler: () => unknown }) {
+            register(def: {
+              name: string;
+              handler: (invocation: { rawInput: string }) => Promise<unknown>;
+            }) {
               registeredCommands.push(def);
               return () => {
                 disposedCount += 1;
@@ -43,7 +51,12 @@ describe('dsh-omnidcc plugin contract', () => {
     };
     const disposers: Array<() => void> = [];
 
-    const cfg = plugin.Config({ enableHoudini: true, enableNuke: true, enableMaya: false });
+    const cfg = plugin.Config({
+      enableHoudini: true,
+      enableNuke: true,
+      enableMaya: false,
+      autoInstallDccBridges: false,
+    });
     plugin.apply(fakeCtx as never, cfg);
 
     // 2 MCP servers + 1 filesystem skill provider (upstream/omnidcc/skills exists in repo)
@@ -51,10 +64,14 @@ describe('dsh-omnidcc plugin contract', () => {
     assert.equal(registeredCommands.length, 1);
     assert.equal(registeredCommands[0].name, 'omnidcc');
 
-    const statusResult = registeredCommands[0].handler() as { kind: string; text: string };
+    const statusResult = (await registeredCommands[0].handler({ rawInput: '' })) as {
+      kind: string;
+      text: string;
+    };
     assert.equal(statusResult.kind, 'success');
     assert.match(statusResult.text, /omnidcc-houdini/);
     assert.match(statusResult.text, /omnidcc-nuke/);
+    assert.match(statusResult.text, /DCC bridges:/);
 
     for (const dispose of disposers) dispose();
     assert.equal(disposedCount, 1);
