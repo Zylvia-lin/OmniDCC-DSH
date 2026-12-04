@@ -182,10 +182,9 @@ jobs:
             --notes-file release-notes.md
 
       - name: Publish package to npm
-        env:
-          NODE_AUTH_TOKEN: ${{ secrets.NPM_TOKEN }}
         shell: bash
         run: |
+          npm install -g npm@latest
           TARBALL="${{ needs.check-and-build.outputs.tarball }}"
           npm publish ".release-artifacts/${TARBALL}" --provenance --access public
 
