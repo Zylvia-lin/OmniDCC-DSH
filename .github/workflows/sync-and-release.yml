@@ -186,5 +186,21 @@ jobs:
         run: |
           npm install -g npm@latest
           TARBALL="${{ needs.check-and-build.outputs.tarball }}"
-          npm publish ".release-artifacts/${TARBALL}" --provenance --access public
+          PUBLISHED=false
+          for attempt in 1 2 3; do
+            echo "Publishing to npm with provenance (attempt ${attempt}/3)..."
+            if npm publish ".release-artifacts/${TARBALL}" --provenance --access public; then
+              PUBLISHED=true
+              break
+            fi
+            if [ "$attempt" -lt 3 ]; then
+              echo "::warning::npm publish with provenance failed (attempt ${attempt}/3); retrying in 15s..."
+              sleep 15
+            fi
+          done
+
+          if [ "$PUBLISHED" != "true" ]; then
+            echo "::warning::Sigstore/Rekor provenance upload failed after 3 attempts; falling back to --provenance=false"
+            npm publish ".release-artifacts/${TARBALL}" --provenance=false --access public
+          fi
 
