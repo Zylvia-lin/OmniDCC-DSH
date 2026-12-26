@@ -39,7 +39,7 @@ OmniDCC uses your **MCP host agent (DSH)** for planning and visual judgment, pai
 
 ## Supported Software
 
-Primary installation targets **Windows + DeepSeek Harness (`0.2.2-rc.5`)**. Prerequisites: Node.js 22.12+, Python 3.12+, `uv`, and licensed copies of the target DCC applications:
+Primary installation targets **Windows + DeepSeek Harness (`0.3.0-rc.5`)**. Prerequisites: Node.js 22.12+, Python 3.12+, `uv`, and licensed copies of the target DCC applications:
 
 | Software / Entrypoint | Default Bridge Port | Notes |
 | --- | --- | --- |

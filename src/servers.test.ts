@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict';
 import { resolve } from 'node:path';
 import { describe, test } from 'node:test';
+import { Config as McpConfig } from '@deepseek-ai/dsh-mcp-client';
 import { assertValidOmniDccConfig, Config } from './config.ts';
 import { resolveOmniDccPaths, resolvePythonRunner } from './paths.ts';
 import { buildMcpServerSpecs } from './servers.ts';
@@ -53,6 +54,11 @@ describe('buildMcpServerSpecs', () => {
       specs.map((spec) => spec.serverName),
       ['omnidcc-houdini', 'omnidcc-nuke', 'omnidcc-maya'],
     );
+    for (const { config } of specs) {
+      const parsed = McpConfig(config);
+      assert.equal(parsed.toolLoading, 'eager');
+      assert.equal(parsed.catalogDescriptionMaxLength, 160);
+    }
     assert.equal(specs[0].config.env.FXHOUDINIMCP_AUTO_LAYOUT, '1');
     assert.deepEqual(specs[1].config.args, ['-m', 'omnidcc.nuke_server', '--port', '8187']);
     assert.deepEqual(specs[2].config.args, ['-m', 'omnidcc.maya.server']);

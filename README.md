@@ -39,7 +39,7 @@
 
 ## 支持软件
 
-主要安装与使用面向 **Windows + DeepSeek Harness（`0.2.2-rc.5`）**，需预先准备 Node.js 22.12+、Python 3.12+、`uv` 及对应 DCC 软件与许可证：
+主要安装与使用面向 **Windows + DeepSeek Harness（`0.3.0-rc.5`）**，需预先准备 Node.js 22.12+、Python 3.12+、`uv` 及对应 DCC 软件与许可证：
 
 | 软件 / 入口 | 默认桥接端口 | 说明 |
 | --- | --- | --- |

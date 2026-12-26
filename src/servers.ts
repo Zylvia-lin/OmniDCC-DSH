@@ -54,6 +54,8 @@ export function buildMcpServerSpecs(
     toolCallTimeoutMs: config.toolCallTimeoutMs,
     startupTimeoutMs: config.startupTimeoutMs,
     closeTimeoutMs: CLOSE_TIMEOUT_MS,
+    toolLoading: 'eager' as const,
+    catalogDescriptionMaxLength: 160,
     expandTemplates: false,
     failOnStartupError: config.failOnStartupError,
   };
